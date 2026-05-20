@@ -1,0 +1,49 @@
+#!/usr/bin/env zsh
+
+# file: zshesh
+#
+# Manages multiple projects via fzf and tmux sessions.
+
+# Source helper functions.
+source "${0:A:h}/lib/utils.zsh"
+
+# Perform sanity check.
+zsesh_deps_check
+
+# Source user config.
+ZSESH_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/zsesh/zseshrc"
+[[ -f "$ZSESH_CONFIG" ]] && source "$ZSESH_CONFIG"
+
+# Use default paths if `$ZSESH_PATHS` is not set.
+# NOTE: Paths can be suffixed with `:number` to set the `-maxdepth` of the search.
+[[ -n "$ZSESH_PATHS" ]] || ZSESH_PATHS=(~/personal:2 ~/.config)
+
+# Add extra paths to the $ZSESH_PATHS array, if any.
+ZSESH_PATHS+=("${(@)ZSESH_PATHS_EXTRA}")
+typeset -U ZSESH_PATHS
+
+# Select working directory from `$1` or pre-defined list.
+if [[ $# -eq 1 ]]; then
+    selected="$1"
+else
+    selected=$(zsesh_prep_list | fzf)
+fi
+
+# Strip "[TMUX] " prefix if present.
+# Example: "[TMUX] git" -> "git"
+local -r ts_pattern='^\[TMUX\]\ (.+)$'
+if [[ "$selected" =~ "$ts_pattern" ]]; then
+    selected="${match[1]}"
+fi
+
+# Exit script if nothing selected.
+[[ -z "$selected" ]] && exit 0
+
+# Trim future tmux session name.
+selected_name=$(basename "$selected" | tr . _)
+
+# Start new tmux session with specified name and working directory.
+new_session "$selected_name" "$selected"
+
+# Switch to specified session name.
+switch_to "$selected_name"
