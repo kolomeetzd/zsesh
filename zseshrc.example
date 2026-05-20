@@ -1,0 +1,11 @@
+# file: ~/.config/zsesh/zseshrc
+
+# Default search paths.
+# Optional `:depth` suffix sets `--max-depth` value.
+ZSESH_PATHS=(~/personal/dev ~/.config:2)
+
+# Extra paths appended to `$ZSESH_PATHS`.
+ZSESH_PATHS_EXTRA=(~/personal/git)
+
+# Default `--max-depth` value when not specified per path.
+ZSESH_MAXDEPTH=1
