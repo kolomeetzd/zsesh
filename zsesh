@@ -5,7 +5,7 @@
 # Manages multiple projects via fzf and tmux sessions.
 
 # Source all modules
-for module in "${0:A:h}"/lib/*.zsh; do
+for module in $XDG_DATA_HOME/zsesh/lib/*.zsh; do
     source "$module"
 done
 
