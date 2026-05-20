@@ -4,7 +4,7 @@
 
 # zsesh_check_deps - Checks wether all required dependencies are installed.
 zsesh_check_deps() {
-    local dependencies=(tmux fzf fd git)
+    local dependencies=(tmux fzf fd)
 
     for dep in "${(@)dependencies}"; do
         if ! command -v "$dep" &>/dev/null; then
